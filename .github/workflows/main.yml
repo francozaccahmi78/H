@@ -1,0 +1,32 @@
+name: Build VR APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.8
+    steps:
+      - name: Scarica file
+        uses: actions/checkout@v4
+
+      - name: Estrai progetto
+        run: unzip -o progetto.zip -d game_project
+
+      - name: Esporta APK VR
+        run: |
+          mkdir -p ~/.local/share/godot/export_templates/
+          cp -r /root/.local/share/godot/export_templates/* ~/.local/share/godot/export_templates/ || true
+          mkdir -p build
+          cd game_project
+          godot --headless --verbose --export-debug "Android" ../build/ScimmieInFuga.apk
+
+      - name: Salva APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ScimmieInFuga-VR
+          path: build/ScimmieInFuga.apk
